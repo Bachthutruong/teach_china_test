@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { mockReports, mockUser } from "@/lib/mock-data";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
-import { cn } from "@/lib/utils";
+import { ReportHistoryChart } from "@/components/profile/report-history-chart";
 
 export default function ProfilePage() {
     const userAvatar = PlaceHolderImages.find(img => img.id === 'user-avatar');
@@ -36,38 +36,53 @@ export default function ProfilePage() {
                 </div>
             </div>
 
-            <Card>
-                <CardHeader>
-                    <CardTitle className="font-headline">My Reports</CardTitle>
-                    <CardDescription>Here is a history of the errors you have reported.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>Type</TableHead>
-                                <TableHead>Content</TableHead>
-                                <TableHead>Reason</TableHead>
-                                <TableHead>Date</TableHead>
-                                <TableHead className="text-right">Status</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {mockReports.map(report => (
-                                <TableRow key={report.id}>
-                                    <TableCell>{report.type}</TableCell>
-                                    <TableCell className="font-medium truncate max-w-xs">{report.itemContent}</TableCell>
-                                    <TableCell>{report.reason}</TableCell>
-                                    <TableCell>{report.date}</TableCell>
-                                    <TableCell className="text-right">
-                                        <Badge variant={getStatusBadgeVariant(report.status)}>{report.status}</Badge>
-                                    </TableCell>
-                                </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
-                </CardContent>
-            </Card>
+            <div className="grid lg:grid-cols-3 gap-8">
+                <div className="lg:col-span-2">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="font-headline">My Reports</CardTitle>
+                            <CardDescription>Here is a history of the errors you have reported.</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <Table>
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHead>Type</TableHead>
+                                        <TableHead>Content</TableHead>
+                                        <TableHead>Reason</TableHead>
+                                        <TableHead>Date</TableHead>
+                                        <TableHead className="text-right">Status</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {mockReports.map(report => (
+                                        <TableRow key={report.id}>
+                                            <TableCell>{report.type}</TableCell>
+                                            <TableCell className="font-medium truncate max-w-xs">{report.itemContent}</TableCell>
+                                            <TableCell>{report.reason}</TableCell>
+                                            <TableCell>{report.date}</TableCell>
+                                            <TableCell className="text-right">
+                                                <Badge variant={getStatusBadgeVariant(report.status)}>{report.status}</Badge>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
+                        </CardContent>
+                    </Card>
+                </div>
+                <div className="space-y-6">
+                     <Card>
+                        <CardHeader>
+                            <CardTitle className="font-headline">Report Summary</CardTitle>
+                             <CardDescription>Your report statistics.</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <ReportHistoryChart />
+                        </CardContent>
+                    </Card>
+                </div>
+            </div>
         </div>
     )
 }
