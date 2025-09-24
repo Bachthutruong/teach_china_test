@@ -65,7 +65,7 @@ export function RegisterForm() {
             <FormField
               control={form.control}
               name="email"
-              render={({ field })_=> (
+              render={({ field }) => (
                 <FormItem>
                   <FormLabel>Email</FormLabel>
                   <FormControl>
