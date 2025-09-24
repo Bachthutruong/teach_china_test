@@ -45,7 +45,7 @@ export type Report = {
   itemId: string;
   itemContent: string;
   reason: string;
-  description: string;
+  description?: string;
   status: 'Pending' | 'Approved' | 'Rejected';
   date: string;
 };
