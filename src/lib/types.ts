@@ -29,6 +29,14 @@ export type VocabQuestion = {
   correctAnswer: string;
 };
 
+export type ProficiencyQuestion = {
+    id: string;
+    level: 'A' | 'B' | 'C';
+    question: string;
+    options: string[];
+    correctAnswer: string;
+}
+
 export type TestQuestion = {
   id: string;
   question: string;

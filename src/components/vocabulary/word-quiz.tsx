@@ -18,24 +18,21 @@ export function WordQuiz({ word, onComplete }: WordQuizProps) {
   const { toast } = useToast();
 
   const question = useMemo(() => {
-    // In a real app, you might have more complex logic to select a question.
     // If the word has questions, pick the first one.
     if (word.questions && word.questions.length > 0) {
       return word.questions[0];
     }
-    // If not, create a fallback question based on the meaning.
-    // This is a placeholder for demo purposes.
-    return {
-      id: `${word.id}-q-fallback`,
-      question: `What is the meaning of "${word.word}"?`,
-      options: [word.meaning, 'Incorrect Option 1', 'Incorrect Option 2', 'Incorrect Option 3'].sort(() => Math.random() - 0.5), // Shuffle options
-      correctAnswer: word.meaning,
-    };
+    // Fallback if AI didn't generate a question
+    return null;
   }, [word]);
 
 
   if (!question) {
     // If no questions are available at all, just mark as correct and move on.
+    toast({
+      title: 'No Quiz Available',
+      description: 'Marking as known. We will add a quiz for this word soon!',
+    })
     setTimeout(() => onComplete(true), 0);
     return null;
   }

@@ -1,4 +1,4 @@
-import type { User, VocabularyWord, TestQuestion, Report } from './types';
+import type { User, VocabularyWord, TestQuestion, Report, ProficiencyQuestion } from './types';
 
 export const mockUser: User = {
   name: 'Alex Doe',
@@ -87,7 +87,7 @@ export const mockTestQuestions: TestQuestion[] = [
   // ... add more questions for different levels and types
 ];
 
-export const mockProficiencyQuestions = {
+export const mockProficiencyQuestions: Record<'A' | 'B' | 'C', ProficiencyQuestion[]> = {
     A: [
         { id: 'pa1', level: 'A', question: 'Which is "I" or "me"?', options: ['我', '你', '他'], correctAnswer: '我' },
         { id: 'pa2', level: 'A', question: 'What is 2 + 3?', options: ['四', '五', '六'], correctAnswer: '五' },

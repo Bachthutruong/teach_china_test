@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import type { VocabularyWord } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -18,6 +18,10 @@ export function WordCard({ word, onKnown, onReview, onSkip }: WordCardProps) {
   const [isFlipped, setIsFlipped] = useState(false);
   const [isReportOpen, setIsReportOpen] = useState(false);
 
+  useEffect(() => {
+    setIsFlipped(false);
+  }, [word]);
+
   const handleCardClick = (e: React.MouseEvent) => {
     // Prevent buttons in footer from triggering flip
     if (e.target !== e.currentTarget && (e.target as HTMLElement).closest('button')) {
@@ -27,12 +31,6 @@ export function WordCard({ word, onKnown, onReview, onSkip }: WordCardProps) {
       setIsFlipped(true);
     }
   };
-
-  // Reset flip state when word changes
-  useState(() => {
-    setIsFlipped(false);
-  });
-
 
   const playAudio = (e: React.MouseEvent) => {
     e.stopPropagation();
