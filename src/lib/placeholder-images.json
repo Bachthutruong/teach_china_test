@@ -29,6 +29,12 @@
       "description": "Image for a store item offering XP boosts",
       "imageUrl": "https://images.unsplash.com/photo-1628126235206-5260b9ea6441?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxyb2NrZXQlMjBzcGVlZHxlbnwwfHx8fDE3NTg2OTgyNzd8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "rocket speed"
+    },
+    {
+      "id": "test-result-banner",
+      "description": "A banner for the test results page",
+      "imageUrl": "https://images.unsplash.com/photo-1614179924047-e1ab49a6a3bf?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxzdWNjZXNzJTIwY2VsZWJyYXRpb258ZW58MHx8fHwxNzU4NzgyMzMxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "success celebration"
     }
   ]
 }
