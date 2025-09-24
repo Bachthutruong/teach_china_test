@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { mockProficiencyQuestions } from '@/lib/mock-data';
-import { proficiencyTestGuidance } from '@/ai/flows/proficiency-test-guidance';
+import { proficiencyTestGuidance, ProficiencyTestGuidanceInput } from '@/ai/flows/proficiency-test-guidance';
 import { ProficiencyResult } from './proficiency-result';
 import { Loader2, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -12,24 +12,38 @@ import { useToast } from '@/hooks/use-toast';
 
 type TestState = 'idle' | 'testing' | 'submitting' | 'finished';
 type Question = { id: string; level: 'A' | 'B' | 'C'; question: string; options: string[]; correctAnswer: string; };
+type LevelGroup = 'A' | 'B' | 'C';
 
 export function ProficiencyTestClient() {
   const [testState, setTestState] = useState<TestState>('idle');
-  const [questions, setQuestions] = useState<Question[]>([]);
+  const [currentQuestions, setCurrentQuestions] = useState<Question[]>([]);
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [totalAnswered, setTotalAnswered] = useState(0);
+  const [totalCorrect, setTotalCorrect] = useState(0);
+  const [currentLevelGroup, setCurrentLevelGroup] = useState<LevelGroup>('A');
   const [resultLevel, setResultLevel] = useState<string | null>(null);
   const { toast } = useToast();
 
+  const getQuestions = (level: LevelGroup, count: number): Question[] => {
+    // In a real app, you'd fetch random questions from the database.
+    // For this demo, we slice from mock data.
+    const startIndex = totalAnswered % mockProficiencyQuestions[level].length;
+    return mockProficiencyQuestions[level].slice(startIndex, startIndex + count);
+  };
+  
   const startTest = () => {
-    // Initial set of questions as per user request
+    // Initial batch of 8 questions as per requirements
     const initialQuestions = [
-      ...mockProficiencyQuestions.A.slice(0, 2),
-      ...mockProficiencyQuestions.B.slice(0, 3),
-      ...mockProficiencyQuestions.C.slice(0, 3),
+      ...getQuestions('A', 2),
+      ...getQuestions('B', 3),
+      ...getQuestions('C', 3),
     ];
-    setQuestions(initialQuestions);
+    setCurrentQuestions(initialQuestions);
     setAnswers({});
     setResultLevel(null);
+    setTotalAnswered(0);
+    setTotalCorrect(0);
+    setCurrentLevelGroup('C'); // Highest level in the initial batch
     setTestState('testing');
   };
 
@@ -40,37 +54,47 @@ export function ProficiencyTestClient() {
   const handleSubmit = async () => {
     setTestState('submitting');
     
-    let correctAnswers = 0;
-    for (const q of questions) {
+    let correctInBatch = 0;
+    for (const q of currentQuestions) {
       if (answers[q.id] === q.correctAnswer) {
-        correctAnswers++;
+        correctInBatch++;
       }
     }
+    
+    const newTotalCorrect = totalCorrect + correctInBatch;
+    const newTotalAnswered = totalAnswered + currentQuestions.length;
+    setTotalCorrect(newTotalCorrect);
+    setTotalAnswered(newTotalAnswered);
 
     try {
-      // We will call the AI with the overall results of the current batch.
-      // We'll use the level of the highest-level question in the batch as the 'level' input.
-      const guidance = await proficiencyTestGuidance({
-        level: 'C', // Using the highest level from initial batch
-        correctAnswers: correctAnswers,
-        question: "Batch of 8 initial questions.",
-        answer: `${correctAnswers} / 8 correct.`
-      });
+      const guidanceInput: ProficiencyTestGuidanceInput = {
+        totalQuestionsAnswered: newTotalAnswered,
+        correctAnswers: correctInBatch,
+        questionBatch: currentQuestions.map(q => q.question),
+        currentLevelGroup: currentLevelGroup,
+      };
+
+      const guidance = await proficiencyTestGuidance(guidanceInput);
 
       if (guidance.suggestedLevel) {
         setResultLevel(guidance.suggestedLevel);
         setTestState('finished');
+      } else if (guidance.nextBatchSize && guidance.nextLevelGroup) {
+        const nextQuestions = getQuestions(guidance.nextLevelGroup, guidance.nextBatchSize);
+        setCurrentQuestions(nextQuestions);
+        setCurrentLevelGroup(guidance.nextLevelGroup);
+        setAnswers({});
+        setTestState('testing');
       } else {
-        // This part would be expanded based on more complex AI responses
-        // to provide the next set of questions. For this demo, we'll just finish.
-        toast({ title: "More granular test needed", description: "AI would provide next questions here. Finishing test for demo." });
+        // Fallback in case AI gives an unexpected response
+        toast({ title: "Test Complete", description: "Could not determine next step, ending test. Defaulting level.", variant: "destructive" });
         setResultLevel('A1'); // Default for demo
         setTestState('finished');
       }
     } catch (error) {
       console.error("Error getting test guidance:", error);
       toast({ title: "Error", description: "Could not get guidance from AI. Please try again.", variant: 'destructive' });
-      setTestState('testing');
+      setTestState('testing'); // Allow user to try submitting again
     }
   };
 
@@ -82,7 +106,7 @@ export function ProficiencyTestClient() {
           <CardDescription>This test costs 50 Coins to attempt.</CardDescription>
         </CardHeader>
         <CardContent>
-          <p className="mb-6">The test consists of multiple stages. Answer to the best of your ability. Your results will help us tailor your learning path.</p>
+          <p className="mb-6">The test is adaptive and consists of multiple stages. Answer to the best of your ability.</p>
           <Button size="lg" onClick={startTest}>
             <Sparkles className="mr-2 h-4 w-4" />
             Start Proficiency Test
@@ -98,10 +122,10 @@ export function ProficiencyTestClient() {
 
   return (
     <div className="space-y-6">
-      {questions.map((q, index) => (
+      {currentQuestions.map((q, index) => (
         <Card key={q.id}>
           <CardHeader>
-            <CardTitle>Question {index + 1}</CardTitle>
+            <CardTitle>Question {totalAnswered + index + 1}</CardTitle>
             <CardDescription>{q.question}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-2">
@@ -125,7 +149,7 @@ export function ProficiencyTestClient() {
         size="lg" 
         className="w-full"
         onClick={handleSubmit} 
-        disabled={Object.keys(answers).length !== questions.length || testState === 'submitting'}
+        disabled={Object.keys(answers).length !== currentQuestions.length || testState === 'submitting'}
       >
         {testState === 'submitting' && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
         {testState === 'submitting' ? 'Evaluating...' : 'Submit Answers'}
