@@ -95,7 +95,7 @@ export const mockProficiencyQuestions = {
     ],
     B: [
         { id: 'pb1', level: 'B', question: 'What is the word for "computer"?', options: ['电视', '手机', '电脑'], correctAnswer: '电脑' },
-        { id memorable: 'pb2', level: 'B', question: 'Which means "to study"?', options: ['工作', '学习', '休息'], correctAnswer: '学习' },
+        { id: 'pb2', level: 'B', question: 'Which means "to study"?', options: ['工作', '学习', '休息'], correctAnswer: '学习' },
         { id: 'pb3', level: 'B', question: 'Choose the correct measure word for a shirt: 一__衣服', options: ['件', '个', '本'], correctAnswer: '件' },
     ],
     C: [
