@@ -1,3 +1,34 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero",
+      "description": "Vibrant abstract representation of language and learning",
+      "imageUrl": "https://images.unsplash.com/photo-1622986819498-60765a6e52c0?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8dmlicmFudCUyMGFic3RyYWN0fGVufDB8fHx8MTc1ODYxMDQ0N3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "vibrant abstract"
+    },
+    {
+      "id": "user-avatar",
+      "description": "A placeholder user avatar",
+      "imageUrl": "https://images.unsplash.com/photo-1600180758890-6b94519a8ba6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxwZXJzb24lMjBwb3J0cmFpdHxlbnwwfHx8fDE3NTg2OTE2MTR8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person portrait"
+    },
+    {
+      "id": "competition-banner",
+      "description": "A banner for the language competition page",
+      "imageUrl": "https://images.unsplash.com/photo-1580831800257-f83135932664?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHx0cm9waHklMjBjZWxlYnJhdGlvbnxlbnwwfHx8fDE3NTg2NzEyODl8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "trophy celebration"
+    },
+    {
+      "id": "store-item-1",
+      "description": "Image for a store item offering coins",
+      "imageUrl": "https://images.unsplash.com/photo-1624365168898-1f7189831f41?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8Z29sZCUyMGNvaW5zfGVufDB8fHx8MTc1ODYyNDUxN3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "gold coins"
+    },
+    {
+      "id": "store-item-2",
+      "description": "Image for a store item offering XP boosts",
+      "imageUrl": "https://images.unsplash.com/photo-1628126235206-5260b9ea6441?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxyb2NrZXQlMjBzcGVlZHxlbnwwfHx8fDE3NTg2OTgyNzd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "rocket speed"
+    }
+  ]
 }
