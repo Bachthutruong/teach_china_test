@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import type { VocabularyWord } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -17,12 +17,26 @@ export function WordQuiz({ word, onComplete }: WordQuizProps) {
   const [submitted, setSubmitted] = useState(false);
   const { toast } = useToast();
 
-  // For simplicity, we'll just use the first question. A real app might pick one randomly.
-  const question = word.questions[0];
+  const question = useMemo(() => {
+    // In a real app, you might have more complex logic to select a question.
+    // If the word has questions, pick the first one.
+    if (word.questions && word.questions.length > 0) {
+      return word.questions[0];
+    }
+    // If not, create a fallback question based on the meaning.
+    // This is a placeholder for demo purposes.
+    return {
+      id: `${word.id}-q-fallback`,
+      question: `What is the meaning of "${word.word}"?`,
+      options: [word.meaning, 'Incorrect Option 1', 'Incorrect Option 2', 'Incorrect Option 3'].sort(() => Math.random() - 0.5), // Shuffle options
+      correctAnswer: word.meaning,
+    };
+  }, [word]);
+
 
   if (!question) {
-    // If no questions, just mark as correct and move on.
-    onComplete(true);
+    // If no questions are available at all, just mark as correct and move on.
+    setTimeout(() => onComplete(true), 0);
     return null;
   }
 
@@ -32,7 +46,7 @@ export function WordQuiz({ word, onComplete }: WordQuizProps) {
     if (!selectedAnswer) return;
     setSubmitted(true);
 
-    const result = selectedAnswer === question.correctAnswer;
+    const result = isCorrect;
     toast({
       title: result ? 'Correct!' : 'Not quite!',
       description: result ? `You earned +0.5 XP and +0.5 Coins.` : `The correct answer was "${question.correctAnswer}". This word was added to your review list.`,
@@ -63,7 +77,7 @@ export function WordQuiz({ word, onComplete }: WordQuizProps) {
             <Button
               key={option}
               variant="outline"
-              className={cn('h-auto py-3', getButtonClass(option), selectedAnswer === option && !submitted && 'border-primary ring-2 ring-primary')}
+              className={cn('h-auto py-3 whitespace-normal', getButtonClass(option), selectedAnswer === option && !submitted && 'border-primary ring-2 ring-primary')}
               onClick={() => !submitted && setSelectedAnswer(option)}
               disabled={submitted}
             >

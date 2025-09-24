@@ -20,6 +20,7 @@ import { mockVocabulary } from "@/lib/mock-data";
 import type { VocabularyWord } from "@/lib/types";
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 const formSchema = z.object({
   topic: z.string().min(2, { message: "Topic must be at least 2 characters." }),
@@ -32,6 +33,7 @@ type TopicSelectorProps = {
 
 export function TopicSelector({ onSelect }: TopicSelectorProps) {
   const [isLoading, setIsLoading] = useState(false);
+  const { toast } = useToast();
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: { topic: "Food", keywords: "restaurants, cooking, fruit" },
@@ -40,20 +42,30 @@ export function TopicSelector({ onSelect }: TopicSelectorProps) {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
     try {
-      // In a real scenario, you'd map the suggested words to your full VocabularyWord objects.
-      // Here, we'll just mock it by filtering existing data.
       const result = await personalizedVocabularySuggestions({
         topic: values.topic,
         keywords: values.keywords || "",
       });
-      console.log("AI Suggestions:", result.suggestedVocabulary);
-
-      // Mock finding words from our database
-      const selectedWords = mockVocabulary.slice(0, 4); // Use mock data for demo
-      onSelect(selectedWords);
+      
+      if (result && result.suggestedVocabulary && result.suggestedVocabulary.length > 0) {
+        onSelect(result.suggestedVocabulary);
+      } else {
+        toast({
+          title: "No Suggestions Found",
+          description: "The AI couldn't find vocabulary for that topic. Please try another.",
+          variant: "destructive"
+        });
+        // Fallback to mock data on empty result
+        onSelect(mockVocabulary.slice(0, 4));
+      }
 
     } catch (error) {
       console.error("Failed to get suggestions:", error);
+      toast({
+        title: "AI Error",
+        description: "There was a problem getting suggestions. Using sample words instead.",
+        variant: "destructive"
+      });
       // Fallback to mock data on error
       onSelect(mockVocabulary.slice(0, 4));
     } finally {

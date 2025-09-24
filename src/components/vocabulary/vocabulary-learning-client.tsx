@@ -1,4 +1,3 @@
-// Note: The AI flow integration is mocked. A real implementation would require error handling and loading states.
 "use client";
 
 import { useState } from 'react';
@@ -6,9 +5,9 @@ import { TopicSelector } from '@/components/vocabulary/topic-selector';
 import { WordCard } from '@/components/vocabulary/word-card';
 import { WordQuiz } from '@/components/vocabulary/word-quiz';
 import type { VocabularyWord } from '@/lib/types';
-import { mockVocabulary } from '@/lib/mock-data';
 import { Button } from '../ui/button';
 import { RotateCcw } from 'lucide-react';
+import { Card, CardHeader, CardTitle, CardContent } from '../ui/card';
 
 type LearningState = 'selecting' | 'learning' | 'quizzing' | 'finished';
 
@@ -22,20 +21,25 @@ export function VocabularyLearningClient() {
   const handleTopicSelect = async (words: VocabularyWord[]) => {
     setWordList(words);
     setCurrentIndex(0);
+    setNeedsReview([]);
+    setLearned([]);
     setLearningState('learning');
   };
 
   const currentWord = wordList[currentIndex];
 
   const advanceWord = () => {
-    if (currentIndex < wordList.length - 1) {
-      setCurrentIndex(currentIndex + 1);
+    const nextIndex = currentIndex + 1;
+    if (nextIndex < wordList.length) {
+      setCurrentIndex(nextIndex);
     } else {
       setLearningState('finished');
     }
   };
 
-  const handleWordLearned = () => {
+  const handleWordKnown = () => {
+    // A word isn't truly "learned" until the quiz is passed.
+    // This action now triggers the quiz.
     setLearningState('quizzing');
   };
 
@@ -80,7 +84,7 @@ export function VocabularyLearningClient() {
         <WordCard
           key={currentWord.id}
           word={currentWord}
-          onLearn={handleWordLearned}
+          onKnown={handleWordKnown}
           onReview={handleWordReview}
           onSkip={handleWordSkipped}
         />
@@ -95,16 +99,23 @@ export function VocabularyLearningClient() {
       )}
 
       {learningState === 'finished' && (
-        <div className="text-center p-8 border rounded-lg bg-card flex flex-col items-center">
-          <h2 className="text-2xl font-headline font-semibold mb-4">Session Complete!</h2>
-          <p className="text-muted-foreground">You reviewed all the words in this set.</p>
-          <p>Learned: {learned.length}</p>
-          <p>Needs Review: {needsReview.length}</p>
-          <Button onClick={handleReset} className="mt-6">
-            <RotateCcw className="mr-2 h-4 w-4" />
-            Start New Session
-          </Button>
-        </div>
+        <Card className="text-center">
+          <CardHeader>
+            <CardTitle className="font-headline text-2xl">Session Complete!</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col items-center gap-4">
+            <p className="text-muted-foreground">You reviewed all the words in this set.</p>
+            <div className="text-left">
+                <p><span className="font-semibold">{learned.length}</span> words marked as learned.</p>
+                <p><span className="font-semibold">{needsReview.length}</span> words marked for review.</p>
+            </div>
+            
+            <Button onClick={handleReset} className="mt-6">
+              <RotateCcw className="mr-2 h-4 w-4" />
+              Start New Session
+            </Button>
+          </CardContent>
+        </Card>
       )}
     </div>
   );

@@ -11,6 +11,7 @@
  */
 
 import {ai} from '@/ai/genkit';
+import type { VocabularyWord } from '@/lib/types';
 import {z} from 'genkit';
 
 const PersonalizedVocabularySuggestionsInputSchema = z.object({
@@ -19,8 +20,29 @@ const PersonalizedVocabularySuggestionsInputSchema = z.object({
 });
 export type PersonalizedVocabularySuggestionsInput = z.infer<typeof PersonalizedVocabularySuggestionsInputSchema>;
 
+
+const VocabWordSchema = z.object({
+  id: z.string(),
+  word: z.string(),
+  pinyin: z.string(),
+  partOfSpeech: z.string(),
+  meaning: z.string(),
+  synonyms: z.array(z.string()),
+  antonyms: z.array(z.string()),
+  exampleSentences: z.array(z.string()),
+  audioUrl: z.string(),
+  level: z.number(),
+  topics: z.array(z.string()),
+  questions: z.array(z.object({
+    id: z.string(),
+    question: z.string(),
+    options: z.array(z.string()),
+    correctAnswer: z.string()
+  })),
+});
+
 const PersonalizedVocabularySuggestionsOutputSchema = z.object({
-  suggestedVocabulary: z.array(z.string()).describe('An array of suggested Mandarin vocabulary words.'),
+  suggestedVocabulary: z.array(VocabWordSchema).describe('An array of suggested Mandarin vocabulary words with full details.'),
 });
 export type PersonalizedVocabularySuggestionsOutput = z.infer<typeof PersonalizedVocabularySuggestionsOutputSchema>;
 
@@ -32,12 +54,25 @@ const vocabularySuggestionPrompt = ai.definePrompt({
   name: 'vocabularySuggestionPrompt',
   input: {schema: PersonalizedVocabularySuggestionsInputSchema},
   output: {schema: PersonalizedVocabularySuggestionsOutputSchema},
-  prompt: `You are a Mandarin Chinese language expert. Based on the topic and keywords provided, suggest a list of relevant Mandarin vocabulary words.
+  prompt: `You are a Mandarin Chinese language expert. Based on the topic and keywords provided, suggest a list of 10 relevant Mandarin vocabulary words.
 
-  Topic: {{{topic}}}
-  Keywords: {{{keywords}}}
+For each word, provide the following details:
+- A unique ID (e.g., vocab1, vocab2)
+- The Mandarin word
+- Pinyin
+- Part of speech
+- English meaning
+- Synonyms (if any)
+- Antonyms (if any)
+- An example sentence in Mandarin with English translation
+- A mock audio URL (e.g., /audio/word.mp3)
+- A difficulty level (1-6)
+- Relevant topics
+- One multiple-choice question to test understanding of the word. The question should have an id, the question text, 4 options, and the correct answer.
 
-  Please provide a list of 10 vocabulary words related to the topic and keywords.`, 
+Topic: {{{topic}}}
+Keywords: {{{keywords}}}
+`, 
 });
 
 const personalizedVocabularySuggestionsFlow = ai.defineFlow(

@@ -9,20 +9,30 @@ import { ReportErrorDialog } from '@/components/common/report-error-dialog';
 
 type WordCardProps = {
   word: VocabularyWord;
-  onLearn: () => void;
+  onKnown: () => void;
   onReview: () => void;
   onSkip: () => void;
 };
 
-export function WordCard({ word, onLearn, onReview, onSkip }: WordCardProps) {
+export function WordCard({ word, onKnown, onReview, onSkip }: WordCardProps) {
   const [isFlipped, setIsFlipped] = useState(false);
   const [isReportOpen, setIsReportOpen] = useState(false);
 
-  const handleCardClick = () => {
+  const handleCardClick = (e: React.MouseEvent) => {
+    // Prevent buttons in footer from triggering flip
+    if (e.target !== e.currentTarget && (e.target as HTMLElement).closest('button')) {
+      return;
+    }
     if (!isFlipped) {
       setIsFlipped(true);
     }
   };
+
+  // Reset flip state when word changes
+  useState(() => {
+    setIsFlipped(false);
+  });
+
 
   const playAudio = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -32,22 +42,28 @@ export function WordCard({ word, onLearn, onReview, onSkip }: WordCardProps) {
     console.log(`Playing audio for ${word.word}`);
   };
 
+  const handleActionClick = (e: React.MouseEvent, action: () => void) => {
+    e.stopPropagation();
+    setIsFlipped(false); // Reset card for next word
+    setTimeout(action, 200); // Allow flip animation to start
+  }
+
   return (
     <>
       <Card
-        className="min-h-[350px] flex flex-col cursor-pointer transition-all duration-300 transform-gpu"
+        className="min-h-[350px] flex flex-col cursor-pointer transition-all duration-300"
         onClick={handleCardClick}
       >
-        <CardHeader className="relative">
+        <CardHeader className="relative pb-2">
           <div className="flex justify-between items-start">
             <div>
               <CardTitle className="text-5xl font-headline tracking-wide">{word.word}</CardTitle>
               {isFlipped && (
-                <CardDescription className="text-lg text-accent">{word.pinyin}</CardDescription>
+                <CardDescription className="text-lg text-accent animate-in fade-in duration-500">{word.pinyin}</CardDescription>
               )}
             </div>
             {isFlipped && (
-              <Button variant="ghost" size="icon" onClick={playAudio}>
+              <Button variant="ghost" size="icon" onClick={playAudio} className="animate-in fade-in duration-500">
                 <Volume2 className="h-6 w-6" />
               </Button>
             )}
@@ -76,16 +92,16 @@ export function WordCard({ word, onLearn, onReview, onSkip }: WordCardProps) {
         </CardContent>
 
         {isFlipped && (
-          <CardFooter className="grid grid-cols-3 gap-2">
-            <Button variant="outline" onClick={(e) => { e.stopPropagation(); onReview(); }}>
+          <CardFooter className="grid grid-cols-3 gap-2 animate-in fade-in duration-500">
+            <Button variant="outline" onClick={(e) => handleActionClick(e, onReview)}>
               <Clock className="mr-2 h-4 w-4" />
               Review Later
             </Button>
-            <Button variant="outline" onClick={(e) => { e.stopPropagation(); onSkip(); }}>
+            <Button variant="outline" onClick={(e) => handleActionClick(e, onSkip)}>
               Skip
               <ChevronsRight className="ml-2 h-4 w-4" />
             </Button>
-            <Button onClick={(e) => { e.stopPropagation(); onLearn(); }}>
+            <Button onClick={(e) => handleActionClick(e, onKnown)}>
               <BookCheck className="mr-2 h-4 w-4" />
               I Know It!
             </Button>
