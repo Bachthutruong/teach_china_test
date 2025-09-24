@@ -2,10 +2,11 @@ import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
-import { Trophy } from "lucide-react";
+import { Gem, Trophy } from "lucide-react";
 
 export default function CompetitionPage() {
   const bannerImage = PlaceHolderImages.find(img => img.id === 'competition-banner');
+  const competitionCost = 100;
 
   return (
     <div className="space-y-8">
@@ -37,7 +38,11 @@ export default function CompetitionPage() {
           <p className="text-muted-foreground mt-2 max-w-xl mx-auto">
             A new competition is just around the corner. Check back soon to join the leaderboard, compete for glory, and win exclusive prizes.
           </p>
-          <Button size="lg" disabled className="mt-6">
+           <div className="flex items-center justify-center gap-2 text-xl font-bold my-6">
+            <Gem className="h-5 w-5 text-sky-500" />
+            <span>Entry Fee: {competitionCost} Coins</span>
+          </div>
+          <Button size="lg" disabled className="mt-2">
             Competition Starts Soon
           </Button>
         </CardContent>

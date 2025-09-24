@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { mockProficiencyQuestions } from '@/lib/mock-data';
 import { proficiencyTestGuidance, ProficiencyTestGuidanceInput } from '@/ai/flows/proficiency-test-guidance';
 import { ProficiencyResult } from './proficiency-result';
-import { Loader2, Sparkles } from 'lucide-react';
+import { Loader2, Sparkles, Gem } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 
@@ -14,7 +14,12 @@ type TestState = 'idle' | 'testing' | 'submitting' | 'finished';
 type Question = { id: string; level: 'A' | 'B' | 'C'; question: string; options: string[]; correctAnswer: string; };
 type LevelGroup = 'A' | 'B' | 'C';
 
-export function ProficiencyTestClient() {
+type ProficiencyTestClientProps = {
+  cost: number;
+  userCoins: number;
+};
+
+export function ProficiencyTestClient({ cost, userCoins }: ProficiencyTestClientProps) {
   const [testState, setTestState] = useState<TestState>('idle');
   const [currentQuestions, setCurrentQuestions] = useState<Question[]>([]);
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -24,14 +29,23 @@ export function ProficiencyTestClient() {
   const [resultLevel, setResultLevel] = useState<string | null>(null);
   const { toast } = useToast();
 
+  const hasEnoughCoins = userCoins >= cost;
+
   const getQuestions = (level: LevelGroup, count: number): Question[] => {
-    // In a real app, you'd fetch random questions from the database.
-    // For this demo, we slice from mock data.
-    const startIndex = totalAnswered % mockProficiencyQuestions[level].length;
-    return mockProficiencyQuestions[level].slice(startIndex, startIndex + count);
+    const pool = mockProficiencyQuestions[level];
+    const shuffled = pool.sort(() => 0.5 - Math.random());
+    return shuffled.slice(0, count);
   };
   
   const startTest = () => {
+    if (!hasEnoughCoins) {
+        toast({
+            title: "Not enough coins",
+            description: `You need ${cost} coins to start this test, but you only have ${userCoins}.`,
+            variant: "destructive"
+        });
+        return;
+    }
     // Initial batch of 8 questions as per requirements
     const initialQuestions = [
       ...getQuestions('A', 2),
@@ -100,16 +114,19 @@ export function ProficiencyTestClient() {
 
   if (testState === 'idle') {
     return (
-      <Card className="text-center">
+      <Card className="text-center border-primary/20 bg-primary/5">
         <CardHeader>
           <CardTitle className="font-headline text-2xl">Ready to Find Your Level?</CardTitle>
-          <CardDescription>This test costs 50 Coins to attempt.</CardDescription>
+          <CardDescription>This adaptive test will pinpoint your exact Mandarin proficiency.</CardDescription>
         </CardHeader>
         <CardContent>
-          <p className="mb-6">The test is adaptive and consists of multiple stages. Answer to the best of your ability.</p>
-          <Button size="lg" onClick={startTest}>
-            <Sparkles className="mr-2 h-4 w-4" />
-            Start Proficiency Test
+          <div className="flex items-center justify-center gap-2 text-2xl font-bold mb-6">
+            <Gem className="h-6 w-6 text-sky-500" />
+            <span>Cost: {cost} Coins</span>
+          </div>
+          <p className="mb-6 text-muted-foreground">The test consists of multiple stages. Answer to the best of your ability.</p>
+          <Button size="lg" onClick={startTest} disabled={!hasEnoughCoins}>
+            {hasEnoughCoins ? <><Sparkles className="mr-2 h-4 w-4" /> Start Proficiency Test</> : "Not Enough Coins"}
           </Button>
         </CardContent>
       </Card>
@@ -126,7 +143,7 @@ export function ProficiencyTestClient() {
         <Card key={q.id}>
           <CardHeader>
             <CardTitle>Question {totalAnswered + index + 1}</CardTitle>
-            <CardDescription>{q.question}</CardDescription>
+            <CardDescription className="text-lg pt-1">{q.question}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-2">
             {q.options.map(option => (
@@ -134,7 +151,7 @@ export function ProficiencyTestClient() {
                 key={option}
                 variant="outline"
                 className={cn(
-                  'w-full justify-start h-auto py-3',
+                  'w-full justify-start h-auto py-3 text-left',
                   answers[q.id] === option && 'bg-accent/30 border-accent ring-2 ring-accent'
                 )}
                 onClick={() => handleAnswerChange(q.id, option)}
